@@ -126,6 +126,15 @@
     "source": "official"
   },
   {
+    "date": "2026-12-11",
+    "end": "2026-12-23",
+    "type": "activity",
+    "url": "https://www.miyoushe.com/sr/article/80153030",
+    "title": "「异器盈界」：侵蚀隧洞（隧洞遗器）限时双倍掉落，次数有限且期间不重置（12/11 04:00–12/23 03:59）",
+    "short": "异器盈界",
+    "source": "official"
+  },
+  {
     "date": "2026-11-16",
     "end": "2026-12-28",
     "type": "note",
@@ -182,10 +191,10 @@
   {
     "date": "2026-12-23",
     "type": "version",
-    "url": "https://wiki.biligame.com/sr/?curid=3973",
-    "title": "v4.8 版本期（预计 12/23 06:00 更新后上线，与《绝区零》联动；具体排期待官方公告）",
+    "url": "https://www.miyoushe.com/sr/article/80181986",
+    "title": "v4.8 版本期（官方公告确认 12/23 更新后上线，与《绝区零》联动；版本结束时间待 4.8 更新说明）",
     "short": "v4.8 版本期",
-    "source": "verified"
+    "source": "official"
   },
   {
     "date": "2026-12-23",
@@ -194,6 +203,15 @@
     "title": "4.8 联动卡池（预计）：艾莲·乔（冰•毁灭）等《绝区零》联动角色登场（具体排期待官方公告）",
     "short": "ZZZ 联动",
     "source": "verified"
+  },
+  {
+    "date": "2026-12-23",
+    "end": "2027-02-01",
+    "type": "note",
+    "url": "https://www.miyoushe.com/sr/article/80181986",
+    "title": "4.8 商店上新（至 2027/02/01 03:59）：爻光时装「时若浮光」、礼盒「邦邦来袭」、背部「偶像能量」、协议商店",
+    "short": "4.8商店上新",
+    "source": "official"
   },
   {
     "date": "2026-12-23",
