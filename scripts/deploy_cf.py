@@ -17,6 +17,10 @@ No implicit plaintext credential file is read any more. `account_id` is not a
 secret: it comes from $CLOUDFLARE_ACCOUNT_ID, else from the vault entry's notes,
 else it is resolved from the token via /accounts.
 Env overrides: CLOUDFLARE_PAGES_PROJECT (default hsr-calendar).
+
+Every write this script causes stays inside this directory: wrangler's XDG
+config/cache/log trees and the pnpm dlx cache are pinned under .wrangler/, so a
+workspace-write sandbox never has to escalate to danger-full-access for a deploy.
 """
 import glob
 import io
@@ -57,14 +61,46 @@ def _month_subdir():
 
 MONTH_SUBDIR = os.environ.get("HSR_MONTH_SUBDIR") or _month_subdir()
 
-NODE_DIR = r"C:\Users\Ayin\.dsh\dsh-runtimes\dsh-primary-runtime\dependencies\node\bin"
-PNPM = r"C:\Users\Ayin\.dsh\dsh-runtimes\dsh-primary-runtime\dependencies\pnpm\bin\pnpm.mjs"
+def _runtime_dep(*parts):
+    """Locate a bundled dependency under any DSH runtime dir.
 
-# pnpm dlx 缓存根目录（用于复用已装好的 wrangler，避免每次联网重装）
+    The runtime directory is renamed across DSH upgrades (it used to be
+    dsh-primary-runtime and is now dsh-next-primary-runtime), so a hard-coded
+    path breaks with [WinError 2] once the host is upgraded.
+    """
+    home = os.environ.get("USERPROFILE") or os.path.expanduser("~")
+    for root in sorted(glob.glob(os.path.join(home, ".dsh", "dsh-runtimes", "*"))):
+        cand = os.path.join(root, "dependencies", *parts)
+        if os.path.exists(cand):
+            return cand
+    return os.path.join(home, ".dsh", "dsh-runtimes", "dsh-next-primary-runtime",
+                        "dependencies", *parts)
+
+
+NODE_DIR = os.path.dirname(_runtime_dep("node", "bin", "node.exe"))
+PNPM = _runtime_dep("pnpm", "bin", "pnpm.mjs")
+
+# wrangler 默认把日志/缓存/telemetry 写到 %APPDATA%\xdg.config 与 %LOCALAPPDATA%，
+# 都在项目之外；DSH 的 workspace-write 沙箱会拒写，整条部署就得申请
+# danger-full-access。把 XDG 三兄弟与 pnpm 缓存钉进项目内，部署全程只写项目目录。
+WRANGLER_HOME = os.path.join(HERE, ".wrangler", "home")
+WRANGLER_CACHE = os.path.join(HERE, ".wrangler", "cache")
+WRANGLER_DATA = os.path.join(HERE, ".wrangler", "data")
+PNPM_CACHE = os.path.join(HERE, ".wrangler", "pnpm-cache")
+
+# pnpm dlx 缓存根目录（用于复用已装好的 wrangler，避免每次联网重装）。
+# 项目内的 .wrangler/pnpm-cache 排在最前：即便真的走了 dlx，安装产物也落在项目里。
 DLX_CACHE_DIRS = [
+    os.path.join(PNPM_CACHE, "dlx"),
     os.path.join(os.environ.get("LOCALAPPDATA", ""), "pnpm-cache", "dlx"),
     os.path.join(os.environ.get("LOCALAPPDATA", ""), "pnpm", "dlx"),
 ]
+
+
+def _ensure_local_dirs():
+    """建好项目内的 XDG / 缓存目录（幂等）。"""
+    for path in (WRANGLER_HOME, WRANGLER_CACHE, WRANGLER_DATA, PNPM_CACHE):
+        os.makedirs(path, exist_ok=True)
 
 
 def _ver_key(v):
@@ -143,6 +179,28 @@ def find_wrangler():
 # --------------------------------------------------------------------------- #
 VAULT_ENTRY_CLOUDFLARE = "cloudflare.com"
 VAULT_ENTRY_GITHUB = "github.com"
+KEY_ENV = "DSH_KEYMANAGER_KEY"
+
+
+def master_key():
+    """保险库主密钥：进程环境 → HKCU\\Environment（User 级同名变量）。
+
+    DSH 宿主进程的环境变量是启动那一刻的快照，用户后来用 setx 设的 User 级变量
+    不会出现在它派生的子进程里；直接查注册表这个唯一权威落点，就能在不往磁盘
+    写明文的前提下拿到同一把主密钥。只读，不改写任何值。
+    """
+    val = (os.environ.get(KEY_ENV) or "").strip()
+    if val:
+        return val
+    if os.name != "nt":
+        return None
+    try:
+        import winreg
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, "Environment") as key:
+            raw, _kind = winreg.QueryValueEx(key, KEY_ENV)
+    except OSError:
+        return None
+    return str(raw).strip() or None
 
 
 def _first_existing(cands):
@@ -181,8 +239,13 @@ def vault_get(name, field="secret", purpose="hsr-calendar 月历站点自动发�
         print("WARN   : 保险库不可用（node=%s cli=%s）"
               % ("找到" if node else "未找到", cli or "未找到"), file=sys.stderr)
         return None
+    env = dict(os.environ)
+    key = master_key()
+    if key:
+        env[KEY_ENV] = key
     try:
         proc = subprocess.run([node, cli, name, "--purpose", purpose, "--field", field],
+                              env=env,
                               capture_output=True, text=True, encoding="utf-8",
                               errors="replace", timeout=30)
     except Exception as exc:
@@ -450,12 +513,20 @@ def run_wrangler(args, token, account_id):
     env["CLOUDFLARE_ACCOUNT_ID"] = account_id
     env["PATH"] = NODE_DIR + os.pathsep + env.get("PATH", "")
     env["npm_config_yes"] = "true"
+    # 让 wrangler / pnpm 的所有落盘都留在项目内（见 WRANGLER_* 的注释）
+    _ensure_local_dirs()
+    env["XDG_CONFIG_HOME"] = WRANGLER_HOME
+    env["XDG_CACHE_HOME"] = WRANGLER_CACHE
+    env["XDG_DATA_HOME"] = WRANGLER_DATA
+    env["npm_config_cache"] = os.path.join(PNPM_CACHE, "npm")
+    env["npm_config_cache_dir"] = PNPM_CACHE
     node = os.path.join(NODE_DIR, "node.exe")
     binjs = find_wrangler()
     if binjs:
         cmd = [node, binjs] + args
     else:
-        print("WRANGLER: 缓存里没有可用版本，回退 pnpm dlx wrangler@latest（需联网）")
+        print("WRANGLER: 缓存里没有可用版本，回退 pnpm dlx wrangler@latest（需联网，"
+              "装到 %s）" % PNPM_CACHE)
         cmd = [node, PNPM, "dlx", "wrangler@latest"] + args
     print("RUN    : wrangler " + " ".join(args))
     try:
