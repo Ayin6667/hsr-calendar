@@ -190,19 +190,21 @@
   },
   {
     "date": "2026-12-23",
+    "end": "2027-02-01",
     "type": "version",
-    "url": "https://www.miyoushe.com/sr/article/80181986",
-    "title": "v4.8 版本期（官方公告确认 12/23 更新后上线，与《绝区零》联动；版本结束时间待 4.8 更新说明）",
+    "url": "https://www.miyoushe.com/sr/article/80465121",
+    "title": "v4.8「来自胶卷的旅客」版本期（12/23 06:00 维护后 – 2027/02/01 06:00，持续 40 天；《绝区零》联动）",
     "short": "v4.8 版本期",
     "source": "official"
   },
   {
     "date": "2026-12-23",
+    "end": "2027-02-01",
     "type": "war",
-    "url": "https://wiki.biligame.com/sr/?curid=3973",
-    "title": "4.8 联动卡池（预计）：艾莲·乔（冰•毁灭）等《绝区零》联动角色登场（具体排期待官方公告）",
-    "short": "ZZZ 联动",
-    "source": "verified"
+    "url": "https://www.miyoushe.com/sr/article/80452264",
+    "title": "4.8 跃迁（其一）：《绝区零》联动限定5★艾莲（毁灭•冰）「深海勿扰」+ 耀嘉音（同谐•量子）「芳华绝耀」+ 光锥「雨天请勿排班」「闪亮如她」；知更鸟•晴歌（记忆•风）复刻至 01/13（12/23 更新后–2027/02/01 03:59）",
+    "short": "4.8跃迁其一",
+    "source": "official"
   },
   {
     "date": "2026-12-23",
@@ -223,11 +225,55 @@
   },
   {
     "date": "2026-12-23",
+    "end": "2027-01-31",
+    "type": "activity",
+    "url": "https://www.miyoushe.com/sr/article/80465121",
+    "title": "「巡星之礼」每日签到 7 日：星轨专票×10 + 联动随宠「伊埃斯」（12/23 更新后–2027/01/31 03:59）",
+    "short": "巡星之礼",
+    "source": "official"
+  },
+  {
+    "date": "2026-12-23",
+    "end": "2027-02-01",
+    "type": "activity",
+    "url": "https://www.miyoushe.com/sr/article/80450324",
+    "title": "4.8 联动活动「『嗯呢』乐园交响！」：随开拓续闻「二相乐园游梦记」推进，指挥邦布对抗失控的尘灵，可获头饰「鲨气腾腾」（12/23 更新后–2027/02/01 03:59）",
+    "short": "嗯呢乐园",
+    "source": "official"
+  },
+  {
+    "date": "2026-12-23",
+    "type": "note",
+    "url": "https://www.miyoushe.com/sr/article/80465121",
+    "title": "「异相仲裁•喜笑与悲泣」随 4.8 版本更新：可获孤星明尘、干涉密钥、自塑尘脂及限时头像框",
+    "short": "异相仲裁",
+    "source": "official"
+  },
+  {
+    "date": "2026-12-23",
     "end": "2027-02-01",
     "type": "note",
     "url": "https://www.miyoushe.com/sr/article/80384904",
     "title": "「无名勋礼」4.8 期（12/23 04:00 起至 2027/02/01 03:59）：星琼×680、光锥碎忆、星轨专票×4、自塑尘脂×2；奖章档加头像「艾莲•趣游」「耀嘉音•趣游」",
     "short": "无名勋礼",
+    "source": "official"
+  },
+  {
+    "date": "2026-12-28",
+    "end": "2027-02-01",
+    "type": "activity",
+    "url": "https://www.miyoushe.com/sr/article/80431263",
+    "title": "「列车贪吃派对（测试版）」：AI 闲聊打牌网页活动（预约 12/23–12/27 10:00，游玩 12/28 12:00–2027/02/01 05:59）",
+    "short": "贪吃派对",
+    "source": "official"
+  },
+  {
+    "date": "2026-12-28",
+    "end": "2027-02-08",
+    "type": "note",
+    "url": "https://www.miyoushe.com/sr/article/80465121",
+    "title": "「末日幻影•兵锋仙客」轮换开启（12/28 04:00–2027/02/08 03:59）：击破带【坚防守备】的敌方使全队解控并行动提前；敌方受普攻伤害 +25%、欢愉伤害 +15%",
+    "short": "末日幻影",
     "source": "official"
   },
   {
